@@ -33,13 +33,14 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: backend/go.mod
+          go-version: "1.26.x"
           cache-dependency-path: backend/go.sum
 
       - name: Run go vet (default and live build tags)
         working-directory: backend
         env:
           CGO_ENABLED: "0"
+          GOOS: windows
         run: |
           go vet ./...
           go vet -tags live ./...
@@ -48,7 +49,7 @@ jobs:
         working-directory: backend
         run: |
           go install golang.org/x/vuln/cmd/govulncheck@v1.1.4
-          govulncheck ./...
+          GOOS=windows CGO_ENABLED=0 "$(go env GOPATH)/bin/govulncheck" ./...
 
   build-and-test-win64:
     name: Build, Test & Package (Windows x64)
@@ -65,7 +66,7 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: backend/go.mod
+          go-version: "1.26.x"
           cache-dependency-path: backend/go.sum
 
       - name: Cache native third-party dependencies

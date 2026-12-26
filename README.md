@@ -20,6 +20,8 @@
 
 No binary patching, no DLL injection, no undocumented hooks, and **no server-side plugins or server modifications** are required. TS3StreamBridge uses TeamSpeak 3's official Plugin API 26 alongside an isolated, on-demand companion backend that handles TeamSpeak 6 stream signaling and WebRTC media.
 
+> **Disclosure:** This project (code, documentation, and tests) was built with AI assistance.
+
 ---
 
 ## Key Features
@@ -51,14 +53,6 @@ No binary patching, no DLL injection, no undocumented hooks, and **no server-sid
 | **Plugin ABI 26, menu icon (`stream_live.png`), path anchoring & main-thread UI safety** | **Verified automatically** in C++ regression suite (`off_thread_violations=0`) and directly against TS3 `3.6.2` `Qt5Gui.dll` |
 
 See [TESTING.md](TESTING.md) for the complete testing matrix.
-
----
-
-## Screenshots
-
-| Main Panel | Share Screen | Advanced Settings |
-| :---: | :---: | :---: |
-| ![TS3StreamBridge Main Panel](docs/screenshots/main-panel.png) | ![Share Screen Modal](docs/screenshots/share-modal.png) | ![Advanced Settings Modal](docs/screenshots/advanced-settings.png) |
 
 ---
 
