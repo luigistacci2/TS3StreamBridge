@@ -1,0 +1,65 @@
+name: Bug Report
+description: Report a crash, streaming issue, or unexpected behavior in TS3StreamBridge.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please **do not** include personal IP addresses, server passwords, or your `identity.key` file.
+
+  - type: input
+    id: plugin_version
+    attributes:
+      label: TS3StreamBridge Version
+      placeholder: "e.g. 0.2.0-alpha.1"
+    validations:
+      required: true
+
+  - type: input
+    id: ts_versions
+    attributes:
+      label: TeamSpeak Versions
+      description: Include TS3 client version, TS6 server version, and (if applicable) TS6 client version.
+      placeholder: "e.g. TS3 3.6.2 (x64), TS6 Server 6.0.0-beta15.1, TS6 Client 6.0.0-beta5.3"
+    validations:
+      required: true
+
+  - type: input
+    id: os_gpu
+    attributes:
+      label: Operating System & GPU
+      placeholder: "e.g. Windows 11 24H2 x64, NVIDIA / AMD / Intel GPU"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: direction
+    attributes:
+      label: Affected Area
+      options:
+        - Watching TS6 -> TS3
+        - Publishing TS3 -> TS6
+        - Watching / Publishing TS3 <-> TS3
+        - Plugin loading / TS3 crash
+        - WebView2 viewer / UI
+        - Audio sharing (system / per-app)
+        - Companion on-demand / server full handling
+        - Build / Packaging
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description & Steps to Reproduce
+      placeholder: Describe what happened, what you expected, and exact steps to reproduce.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized Logs (Optional)
+      description: Paste relevant lines from `%APPDATA%\TS3Client\ts3streambridge\backend.log` or `%LOCALAPPDATA%\TS3StreamBridge\viewer.log` after redacting any personal server IP addresses or nicknames.
+      render: text

@@ -1,0 +1,46 @@
+# Cloned reference repositories & fetched third-party binary SDKs
+refs/
+third_party/
+worktrees/
+
+# Build outputs & packaged artifacts
+build/
+dist/
+out/
+bin/
+*.exe
+*.dll
+*.lib
+*.exp
+*.pdb
+*.obj
+*.o
+*.ts3_plugin
+*.zip
+*.tar.gz
+*.7z
+
+# Private keys, identities, local runtime configs & secrets
+*.key
+*.pem
+*.p12
+*.pfx
+identity.key
+config.json
+.env
+.env.*
+*.secret
+
+# Logs, crash dumps & temporary runtime data
+*.log
+*.dmp
+*.mdmp
+*.old
+ts3dump_*.zip
+WebView2/
+.vs/
+.vscode/
+.idea/
+node_modules/
+__pycache__/
+*.pyc

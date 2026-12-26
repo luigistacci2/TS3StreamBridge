@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TS3StreamBridge</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- MAIN PANEL VIEW -->
+    <div id="viewMain" class="main-view">
+      <header class="topbar">
+        <div class="brand-cluster">
+          <span class="brand-name">TS3StreamBridge</span>
+          <span class="status-badge" id="statusBadge">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Standby</span>
+          </span>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btnRefresh" title="Refresh streams" aria-label="Refresh streams">↻</button>
+          <button class="icon-btn" id="btnAdvanced" title="Advanced settings" aria-label="Advanced settings">⚙</button>
+        </div>
+      </header>
+
+      <div id="errorBanner" class="error-banner hidden" role="alert"></div>
+
+      <section class="action-bar">
+        <button class="btn btn-primary" id="btnOpenShare">Share Screen</button>
+        <button class="btn btn-danger hidden" id="btnStopPublish">Stop Stream</button>
+        <span class="live-chip hidden" id="liveChip">
+          <span class="live-pulse"></span>
+          <span id="liveChipText">Live</span>
+        </span>
+      </section>
+
+      <section class="streams-section">
+        <div class="section-label">
+          <span>Available Streams</span>
+          <span class="count-pill" id="streamCount">0</span>
+        </div>
+        <div id="streamsList" class="streams-list"></div>
+        <div id="streamsEmpty" class="empty-state">
+          <p id="streamsEmptyText">No streams available.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- FULL-BLEED VIEWER VIEW -->
+    <div id="viewViewer" class="viewer-view hidden">
+      <div id="viewerStage" class="viewer-stage">
+        <video id="remoteVideo" class="remote-video" autoplay playsinline></video>
+
+        <div id="viewerPlaceholder" class="viewer-placeholder">
+          <div class="spinner" id="viewerSpinner"></div>
+          <p id="viewerPlaceholderText">Connecting to stream…</p>
+        </div>
+
+        <div id="autoplayPrompt" class="autoplay-prompt hidden">
+          <button class="btn btn-primary" id="btnAutoplayUnmute">▶ Play with audio</button>
+        </div>
+
+        <!-- Optional Stats HUD (only when enabled in Advanced Settings or via 'I') -->
+        <aside id="statsHud" class="stats-hud hidden">
+          <div class="stats-row"><span>Video</span><span id="statRes">—</span></div>
+          <div class="stats-row"><span>FPS</span><span id="statFps">—</span></div>
+          <div class="stats-row"><span>Codec</span><span id="statCodec">—</span></div>
+          <div class="stats-row"><span>Bitrate</span><span id="statBitrate">—</span></div>
+          <div class="stats-row"><span>RTT</span><span id="statRtt">—</span></div>
+        </aside>
+
+        <!-- Discreet Auto-Hiding Viewer Controls -->
+        <div id="viewerControls" class="viewer-controls">
+          <div class="viewer-controls-left">
+            <span class="viewer-title" id="viewerStreamTitle">Stream</span>
+            <button class="vctrl-btn" id="btnMute" title="Mute (M)" aria-label="Mute">🔊</button>
+            <input id="volumeSlider" class="volume-slider" type="range" min="0" max="1" step="0.02" value="1" aria-label="Volume" />
+          </div>
+          <div class="viewer-controls-right">
+            <button class="vctrl-btn" id="btnFullscreen" title="Fullscreen (F)" aria-label="Fullscreen">⛶</button>
+            <button class="vctrl-btn vctrl-close" id="btnCloseViewer" title="Close stream (Esc)" aria-label="Close">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHARE SCREEN MODAL -->
+    <div id="shareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="shareModalTitle">Share Screen</h2>
+          <button class="icon-btn" id="btnCloseShareModal" aria-label="Close">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="segmented" role="tablist">
+            <button type="button" class="seg-btn active" id="segMonitor" data-source="screen">Monitor</button>
+            <button type="button" class="seg-btn" id="segWindow" data-source="window">Window</button>
+          </div>
+
+          <label class="field">
+            <span id="sourceSelectLabel">Monitor</span>
+            <select id="pubSourceTarget">
+              <option value="monitor:0">Primary Display</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Audio Sharing</span>
+            <select id="pubAudioMode">
+              <option value="system">System Audio</option>
+              <option value="app">Selected Window Audio</option>
+              <option value="none">No Audio</option>
+            </select>
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Resolution</span>
+              <select id="pubRes">
+                <option value="1280x720">720p</option>
+                <option value="1920x1080" selected>1080p</option>
+                <option value="2560x1440">1440p</option>
+                <option value="3840x2160">4K</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>FPS</span>
+              <select id="pubFps">
+                <option value="30">30 FPS</option>
+                <option value="60" selected>60 FPS</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn" id="btnCancelShare">Cancel</button>
+          <button type="button" class="btn btn-primary" id="btnStartPublish">Start Stream</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADVANCED SETTINGS MODAL -->
+    <div id="advancedModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="advancedModalTitle">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <h2 id="advancedModalTitle">Advanced Settings</h2>
+          <button class="icon-btn" id="btnCloseAdvancedModal" aria-label="Close">✕</button>
+        </div>
+
+        <form id="advancedForm" class="modal-body">
+          <div class="field-row">
+            <label class="field">
+              <span>Video Bitrate (kbps)</span>
+              <input type="number" id="advBitrate" min="500" max="25000" step="500" value="6000" />
+            </label>
+            <label class="field">
+              <span>Companion Mode</span>
+              <select id="cfgConnectionMode">
+                <option value="on_demand">On-demand (default)</option>
+                <option value="always_sync">Always connected</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="adv-encoder-row">
+            <label class="check-row">
+              <input type="checkbox" id="advHwEncode" checked />
+              <span>Hardware acceleration (GPU / NVENC)</span>
+            </label>
+            <span class="enc-tag" id="advEncoderTag">Detecting…</span>
+          </div>
+
+          <label class="check-row">
+            <input type="checkbox" id="cfgBorderless" checked />
+            <span>Remove Windows yellow capture border (when permitted)</span>
+          </label>
+
+          <label class="check-row">
+            <input type="checkbox" id="cfgAutoFollow" checked />
+            <span>Automatically follow channel changes</span>
+          </label>
+
+          <label class="check-row">
+            <input type="checkbox" id="cfgAutoAccept" checked />
+            <span>Automatically accept viewers</span>
+          </label>
+
+          <label class="check-row">
+            <input type="checkbox" id="cfgLocalNotifications" checked />
+            <span>Local stream start/stop notifications in TS3</span>
+          </label>
+
+          <label class="check-row">
+            <input type="checkbox" id="advShowStats" />
+            <span>Show WebRTC stats overlay in viewer</span>
+          </label>
+
+          <details class="adv-details">
+            <summary>WebRTC Network (STUN / TURN) &amp; Identity</summary>
+            <div class="adv-details-body">
+              <label class="field">
+                <span>Companion Nickname Suffix</span>
+                <input type="text" id="cfgNicknameSuffix" placeholder=" [Stream]" maxlength="18" />
+              </label>
+              <label class="field">
+                <span>STUN Servers (one per line)</span>
+                <textarea id="cfgStunServers" rows="2" placeholder="stun:stun.l.google.com:19302"></textarea>
+              </label>
+              <div class="field">
+                <div class="turn-header">
+                  <span>TURN Servers</span>
+                  <button type="button" class="btn btn-sm" id="btnAddTurn">+ TURN</button>
+                </div>
+                <div id="turnList" class="turn-list"></div>
+              </div>
+            </div>
+          </details>
+
+          <div class="modal-footer">
+            <button type="button" class="btn" id="btnCancelAdvanced">Close</button>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toastStack" class="toast-stack"></div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
