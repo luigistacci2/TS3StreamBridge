@@ -8,6 +8,10 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D6.svg)](#system-requirements)
 [![TS3 Plugin API](https://img.shields.io/badge/TS3%20Plugin%20API-26-22c55e.svg)](#compatible-teamspeak-versions)
 
+[![Download Latest Alpha — Windows x64](https://img.shields.io/badge/Download_Latest_Alpha_%E2%80%94_Windows_x64-v0.2.0--alpha.1-238636?style=for-the-badge)](https://github.com/luigistacci2/TS3StreamBridge/releases/download/v0.2.0-alpha.1/ts3streambridge-0.2.0-alpha.1-win64.ts3_plugin)
+
+[Release Notes & Changelog](https://github.com/luigistacci2/TS3StreamBridge/releases/tag/v0.2.0-alpha.1)
+
 ---
 
 ## Overview
