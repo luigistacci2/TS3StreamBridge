@@ -12,7 +12,7 @@ body:
     id: plugin_version
     attributes:
       label: TS3StreamBridge Version
-      placeholder: "e.g. 0.2.0-alpha.1"
+      placeholder: "e.g. 0.2.0-alpha.2"
     validations:
       required: true
 

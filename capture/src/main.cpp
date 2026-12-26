@@ -223,6 +223,15 @@ int main(int argc, char** argv) {
     std::string codecStr = "vp9";
     std::string audioModeStr = "none";
     DWORD audioPid = 0;
+    DWORD excludeAudioPid = 0;
+
+    auto parseDwordArg = [](const std::string& s) -> DWORD {
+        if (s.empty() || s[0] == '-') return 0;
+        char* end = nullptr;
+        unsigned long v = std::strtoul(s.c_str(), &end, 10);
+        if (end == s.c_str() || (end && *end != '\0')) return 0;
+        return static_cast<DWORD>(v);
+    };
 
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -241,7 +250,8 @@ int main(int argc, char** argv) {
         else if (a == "--hw-encode") hwEncode = (nextVal() != "0");
         else if (a == "--borderless") borderless = (nextVal() != "0");
         else if (a == "--audio-mode") audioModeStr = nextVal();
-        else if (a == "--audio-pid") audioPid = static_cast<DWORD>(std::strtoul(nextVal().c_str(), nullptr, 10));
+        else if (a == "--audio-pid") audioPid = parseDwordArg(nextVal());
+        else if (a == "--exclude-pid") excludeAudioPid = parseDwordArg(nextVal());
     }
 
     if (listSources) {
@@ -427,7 +437,7 @@ int main(int argc, char** argv) {
 
     if (aMode != ts3sbcap::AudioMode::None) {
         std::string aErr;
-        audio.start(aMode, audioPid, 128000, [&](const uint8_t* data, uint32_t len, uint64_t tsUs) {
+        audio.start(aMode, audioPid, excludeAudioPid, 128000, [&](const uint8_t* data, uint32_t len, uint64_t tsUs) {
             if (!running.load()) return;
             if (!writer.writeFrame(ts3sbcap::kKindAudioOpus, 0, tsUs, data, len)) {
                 running.store(false);

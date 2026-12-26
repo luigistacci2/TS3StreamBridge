@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-TS3StreamBridge is currently in **alpha** (`v0.2.0-alpha.1`). Security fixes are applied to the latest `main` branch and released in the next pre-release/release build.
+TS3StreamBridge is currently in **alpha** (`v0.2.0-alpha.2`). Security fixes are applied to the latest `main` branch and released in the next pre-release/release build.
 
 | Version | Supported |
 | :--- | :--- |

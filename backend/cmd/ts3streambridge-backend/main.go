@@ -132,6 +132,10 @@ func main() {
 
 	launcher := NewViewerLauncher(pluginDir, *viewerExe, uiSrv, logger.With("component", "launcher"))
 	pub := publisher.New(pluginDir, *captureExe, mgr, logger.With("component", "publisher"))
+	if excludePID := resolveExcludeAudioPID(); excludePID > 0 {
+		pub.SetExcludeAudioPID(excludePID)
+		logger.Info("configured TS3 process-tree audio exclusion for screen sharing", "exclude_audio_pid", excludePID)
+	}
 	pub.OnStatus(func(st publisher.PublishStatus) {
 		uiSrv.BroadcastPublishStatus(st)
 	})
@@ -518,6 +522,26 @@ func splitHostPortDefault(raw string, defaultPort uint16) (string, uint16) {
 		return host, defaultPort
 	}
 	return raw, defaultPort
+}
+
+func resolveExcludeAudioPID() uint32 {
+	if raw, ok := os.LookupEnv("TS3SB_EXCLUDE_AUDIO_PID"); ok {
+		raw = strings.TrimSpace(raw)
+		if pid, err := strconv.ParseUint(raw, 10, 32); err == nil {
+			// Explicit "0" intentionally disables PID exclusion for diagnostics.
+			return uint32(pid)
+		}
+	}
+	if raw := strings.TrimSpace(os.Getenv("TS3SB_PARENT_PID")); raw != "" {
+		if pid, err := strconv.ParseUint(raw, 10, 32); err == nil && pid > 0 {
+			return uint32(pid)
+		}
+	}
+	// In standalone mode (no TS3 parent), exclude our own process tree (including child viewer/WebView2).
+	if pid := os.Getpid(); pid > 0 {
+		return uint32(pid)
+	}
+	return 0
 }
 
 func defaultConfigDir() string {

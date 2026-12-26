@@ -36,7 +36,7 @@
 
 #define PLUGIN_API_VERSION 26
 #define PLUGIN_NAME        "TS3StreamBridge"
-#define PLUGIN_VERSION     "0.2.0-alpha.1"
+#define PLUGIN_VERSION     "0.2.0-alpha.2"
 #define PLUGIN_AUTHOR      "TS3StreamBridge Contributors"
 #define PLUGIN_DESCRIPTION "Native TeamSpeak 6 streaming (STREAM_P2P / WebRTC) bridge for TeamSpeak 3."
 #define PLUGINS_EXPORTDLL  __declspec(dllexport)

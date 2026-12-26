@@ -3,14 +3,14 @@
 **Bringing native TeamSpeak 6 screen sharing and streaming to TeamSpeak 3 through an unofficial open-source plugin.**
 
 [![CI](https://github.com/luigistacci2/TS3StreamBridge/actions/workflows/ci.yml/badge.svg)](https://github.com/luigistacci2/TS3StreamBridge/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/release-v0.2.0--alpha.1-orange.svg)](https://github.com/luigistacci2/TS3StreamBridge/releases/tag/v0.2.0-alpha.1)
+[![Version](https://img.shields.io/badge/release-v0.2.0--alpha.2-orange.svg)](https://github.com/luigistacci2/TS3StreamBridge/releases/tag/v0.2.0-alpha.2)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D6.svg)](#system-requirements)
 [![TS3 Plugin API](https://img.shields.io/badge/TS3%20Plugin%20API-26-22c55e.svg)](#compatible-teamspeak-versions)
 
-[![Download Latest Alpha — Windows x64](https://img.shields.io/badge/Download_Latest_Alpha_%E2%80%94_Windows_x64-v0.2.0--alpha.1-238636?style=for-the-badge)](https://github.com/luigistacci2/TS3StreamBridge/releases/download/v0.2.0-alpha.1/ts3streambridge-0.2.0-alpha.1-win64.ts3_plugin)
+[![Download Latest Alpha — Windows x64](https://img.shields.io/badge/Download_Latest_Alpha_%E2%80%94_Windows_x64-v0.2.0--alpha.2-238636?style=for-the-badge)](https://github.com/luigistacci2/TS3StreamBridge/releases/download/v0.2.0-alpha.2/ts3streambridge-0.2.0-alpha.2-win64.ts3_plugin)
 
-[Release Notes & Changelog](https://github.com/luigistacci2/TS3StreamBridge/releases/tag/v0.2.0-alpha.1)
+[Release Notes & Changelog](https://github.com/luigistacci2/TS3StreamBridge/releases/tag/v0.2.0-alpha.2)
 
 ---
 
@@ -35,7 +35,7 @@ No binary patching, no DLL injection, no undocumented hooks, and **no server-sid
 - **VP9 and VP8 video support** (native TS6 `VP9` Profile 0 default via `libvpx`, plus `VP8` and optional Media Foundation `H.264`/NVENC; hardware-accelerated VP9/VP8/AV1/H.264 decoding via WebView2)
 - **Opus audio** (48 kHz stereo low-latency encoding and playback)
 - **Windows Graphics Capture (WGC)** with official borderless capture (`IsBorderRequired = false` when permitted by Windows)
-- **Application and system audio sharing** (WASAPI system loopback and Windows 11 per-application process loopback)
+- **Application and system audio sharing** (WASAPI system loopback automatically excluding TeamSpeak 3 and viewer audio via process-tree filtering to prevent voice echo, plus Windows 11 per-application process loopback)
 - **GPU-assisted capture** (Direct3D 11 GPU scaling, aspect-preserving letterboxing, and color conversion)
 - **WebRTC peer-to-peer streaming** (Trickle ICE, DTLS-SRTP, RTCP PLI/FIR keyframes, configurable STUN/TURN)
 - **On-demand streaming companion** that connects automatically only when needed and disconnects when all sessions end
@@ -64,13 +64,13 @@ See [TESTING.md](TESTING.md) for the complete testing matrix.
 
 Pre-built Windows x64 packages are published on the [**GitHub Releases**](https://github.com/luigistacci2/TS3StreamBridge/releases) page:
 
-- [**`ts3streambridge-0.2.0-alpha.1-win64.ts3_plugin`**](https://github.com/luigistacci2/TS3StreamBridge/releases/download/v0.2.0-alpha.1/ts3streambridge-0.2.0-alpha.1-win64.ts3_plugin) — TeamSpeak 3 Plugin installer package
-- [**`SHA256SUMS.txt`**](https://github.com/luigistacci2/TS3StreamBridge/releases/download/v0.2.0-alpha.1/SHA256SUMS.txt) — SHA-256 verification checksum
+- [**`ts3streambridge-0.2.0-alpha.2-win64.ts3_plugin`**](https://github.com/luigistacci2/TS3StreamBridge/releases/download/v0.2.0-alpha.2/ts3streambridge-0.2.0-alpha.2-win64.ts3_plugin) — TeamSpeak 3 Plugin installer package
+- [**`SHA256SUMS.txt`**](https://github.com/luigistacci2/TS3StreamBridge/releases/download/v0.2.0-alpha.2/SHA256SUMS.txt) — SHA-256 verification checksum
 
 *(Optional)* Verify the downloaded file before installing:
 
 ```powershell
-Get-FileHash .\ts3streambridge-0.2.0-alpha.1-win64.ts3_plugin -Algorithm SHA256
+Get-FileHash .\ts3streambridge-0.2.0-alpha.2-win64.ts3_plugin -Algorithm SHA256
 ```
 
 Compare the output hash against `SHA256SUMS.txt`.
@@ -79,7 +79,7 @@ Compare the output hash against `SHA256SUMS.txt`.
 
 ## Quick Installation Guide
 
-1. Download [**`ts3streambridge-0.2.0-alpha.1-win64.ts3_plugin`**](https://github.com/luigistacci2/TS3StreamBridge/releases/download/v0.2.0-alpha.1/ts3streambridge-0.2.0-alpha.1-win64.ts3_plugin) from [**GitHub Releases**](https://github.com/luigistacci2/TS3StreamBridge/releases/tag/v0.2.0-alpha.1).
+1. Download [**`ts3streambridge-0.2.0-alpha.2-win64.ts3_plugin`**](https://github.com/luigistacci2/TS3StreamBridge/releases/download/v0.2.0-alpha.2/ts3streambridge-0.2.0-alpha.2-win64.ts3_plugin) from [**GitHub Releases**](https://github.com/luigistacci2/TS3StreamBridge/releases/tag/v0.2.0-alpha.2).
 2. **Double-click** the `.ts3_plugin` file to open the official TeamSpeak 3 Package Installer and click **Install**.
 3. **Restart TeamSpeak 3** (or open **Tools → Options → Addons → Plugins** and click **Reload All**).
 4. Confirm **TS3StreamBridge** appears enabled in your Plugins list.
@@ -169,7 +169,7 @@ powershell -ExecutionPolicy Bypass -File scripts/test.ps1 -Live
 # 4. Install locally into %APPDATA%\TS3Client\plugins (use -Uninstall to remove cleanly)
 powershell -ExecutionPolicy Bypass -File scripts/install-dev.ps1
 
-# 5. Generate dist/ts3streambridge-0.2.0-alpha.1-win64.ts3_plugin and dist/SHA256SUMS.txt
+# 5. Generate dist/ts3streambridge-0.2.0-alpha.2-win64.ts3_plugin and dist/SHA256SUMS.txt
 powershell -ExecutionPolicy Bypass -File scripts/package-ts3plugin.ps1
 ```
 
@@ -235,7 +235,7 @@ No. Streaming requires a TeamSpeak 6 server advertising `STREAM_P2P`. On legacy 
 - **The Companion temporarily occupies 1 additional server slot** while actively watching, refreshing, or publishing a stream (0 extra slots while idle in default on-demand mode).
 - **The Companion client is visible to other users** in the server list while connected (muted, deafened, and away).
 - **Initial platform support is Windows x64 only** (Linux and macOS are not yet supported).
-- **The project is in alpha (`v0.2.0-alpha.1`)**; official TeamSpeak 6 beta protocol updates may require plugin updates.
+- **The project is in alpha (`v0.2.0-alpha.2`)**; official TeamSpeak 6 beta protocol updates may require plugin updates.
 - **Peer-to-peer WebRTC streaming may expose your IP address to stream participants** unless a TURN relay is configured.
 - **TS3StreamBridge is an independent, unofficial open-source project** and is not affiliated with or endorsed by TeamSpeak Systems GmbH.
 

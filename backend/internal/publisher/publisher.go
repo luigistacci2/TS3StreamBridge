@@ -59,18 +59,19 @@ type SourcesResponse struct {
 
 // StartOptions configures a published TS6 stream.
 type StartOptions struct {
-	Name        string `json:"name"`
-	Source      string `json:"source"`       // "screen" | "window"
-	SourceID    string `json:"source_id"`    // "monitor:0" | "window:<hwnd>"
-	AudioMode   string `json:"audio_mode"`   // "none" | "system" | "app"
-	AudioPID    uint32 `json:"audio_pid"`    // optional PID for "app" mode
-	Width       int    `json:"width"`        // 1280, 1920, 2560, 3840
-	Height      int    `json:"height"`       // 720, 1080, 1440, 2160
-	FPS         int    `json:"fps"`          // 30 or 60
-	BitrateKbps int    `json:"bitrate_kbps"` // 1000..25000
-	HWEncode    bool   `json:"hw_encode"`
-	Borderless  *bool  `json:"borderless,omitempty"`
-	Codec       string `json:"codec,omitempty"` // "vp9" (default, native TS6), "vp8", or "h264"
+	Name            string `json:"name"`
+	Source          string `json:"source"`                    // "screen" | "window"
+	SourceID        string `json:"source_id"`                 // "monitor:0" | "window:<hwnd>"
+	AudioMode       string `json:"audio_mode"` // "none" | "system" | "app"
+	AudioPID        uint32 `json:"audio_pid"`  // optional PID for "app" mode
+	ExcludeAudioPID uint32 `json:"-"`          // internal/test override PID tree to exclude from loopback (defaults to TS3 parent PID)
+	Width           int    `json:"width"`                     // 1280, 1920, 2560, 3840
+	Height          int    `json:"height"`                    // 720, 1080, 1440, 2160
+	FPS             int    `json:"fps"`                       // 30 or 60
+	BitrateKbps     int    `json:"bitrate_kbps"`              // 1000..25000
+	HWEncode        bool   `json:"hw_encode"`
+	Borderless      *bool  `json:"borderless,omitempty"`
+	Codec           string `json:"codec,omitempty"` // "vp9" (default, native TS6), "vp8", or "h264"
 }
 
 // PublishStatus reports current publisher state for UI telemetry.
@@ -133,8 +134,9 @@ type Publisher struct {
 	// opMu serializes Start and Stop calls so overlapping requests never leak processes/streams.
 	opMu sync.Mutex
 
-	mu         sync.Mutex
-	gen        uint64
+	mu              sync.Mutex
+	excludeAudioPID uint32
+	gen             uint64
 	active     bool
 	pub        *stream.Published
 	cmd        *exec.Cmd
@@ -161,6 +163,15 @@ func New(pluginDir, explicitBinary string, mgr *session.Manager, logger *slog.Lo
 		logger:         logger,
 		viewers:        make(map[uint16]*viewerSession),
 	}
+}
+
+// SetExcludeAudioPID sets the default Windows process tree PID (normally TeamSpeak 3's
+// PID from TS3SB_PARENT_PID) whose audio output is excluded from system loopback capture
+// to prevent voice echo when streaming between TS3 users.
+func (p *Publisher) SetExcludeAudioPID(pid uint32) {
+	p.mu.Lock()
+	p.excludeAudioPID = pid
+	p.mu.Unlock()
 }
 
 // OnStatus registers a callback invoked when publish status or viewer count changes.
@@ -222,6 +233,38 @@ func resolveCaptureExeFrom(explicitBinary, pluginDir, backendExe string) string 
 		}
 	}
 	return ""
+}
+
+func buildCaptureArgs(srcType, sourceID, codec string, opts StartOptions, borderless bool, excludeAudioPID uint32) []string {
+	hwFlag := "0"
+	if opts.HWEncode {
+		hwFlag = "1"
+	}
+	borderlessFlag := "0"
+	if borderless {
+		borderlessFlag = "1"
+	}
+	args := []string{
+		"--source-type", srcType,
+		"--source-id", sourceID,
+		"--codec", codec,
+		"--width", strconv.Itoa(opts.Width),
+		"--height", strconv.Itoa(opts.Height),
+		"--fps", strconv.Itoa(opts.FPS),
+		"--bitrate-kbps", strconv.Itoa(opts.BitrateKbps),
+		"--hw-encode", hwFlag,
+		"--borderless", borderlessFlag,
+		"--audio-mode", opts.AudioMode,
+	}
+	if opts.AudioMode != "none" {
+		if opts.AudioPID > 0 {
+			args = append(args, "--audio-pid", strconv.FormatUint(uint64(opts.AudioPID), 10))
+		}
+		if excludeAudioPID > 0 {
+			args = append(args, "--exclude-pid", strconv.FormatUint(uint64(excludeAudioPID), 10))
+		}
+	}
+	return args
 }
 
 // ListSources executes ts3streambridge-capture.exe --list-sources and returns all displays, windows, and HW encoder status.
@@ -312,33 +355,17 @@ func (p *Publisher) Start(ctx context.Context, opts StartOptions) error {
 		return fmt.Errorf("create shared tracks: %w", err)
 	}
 
-	hwFlag := "0"
-	if opts.HWEncode {
-		hwFlag = "1"
-	}
 	borderless := p.mgr.Config().BorderlessCapture
 	if opts.Borderless != nil {
 		borderless = *opts.Borderless
 	}
-	borderlessFlag := "0"
-	if borderless {
-		borderlessFlag = "1"
+	excludeAudioPID := opts.ExcludeAudioPID
+	if excludeAudioPID == 0 {
+		p.mu.Lock()
+		excludeAudioPID = p.excludeAudioPID
+		p.mu.Unlock()
 	}
-	args := []string{
-		"--source-type", srcType,
-		"--source-id", sourceID,
-		"--codec", codec,
-		"--width", strconv.Itoa(opts.Width),
-		"--height", strconv.Itoa(opts.Height),
-		"--fps", strconv.Itoa(opts.FPS),
-		"--bitrate-kbps", strconv.Itoa(opts.BitrateKbps),
-		"--hw-encode", hwFlag,
-		"--borderless", borderlessFlag,
-		"--audio-mode", opts.AudioMode,
-	}
-	if opts.AudioPID > 0 {
-		args = append(args, "--audio-pid", strconv.FormatUint(uint64(opts.AudioPID), 10))
-	}
+	args := buildCaptureArgs(srcType, sourceID, codec, opts, borderless, excludeAudioPID)
 
 	runCtx, cancelRun := context.WithCancel(context.Background())
 	cmd := exec.CommandContext(runCtx, exe, args...)
@@ -429,6 +456,7 @@ func (p *Publisher) Start(ctx context.Context, opts StartOptions) error {
 		"res", fmt.Sprintf("%dx%d@%d", opts.Width, opts.Height, opts.FPS),
 		"bitrate_kbps", opts.BitrateKbps,
 		"audio_mode", opts.AudioMode,
+		"exclude_audio_pid", excludeAudioPID,
 	)
 
 	pub.OnRequest(func(req *stream.JoinRequest) {

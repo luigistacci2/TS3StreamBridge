@@ -4,6 +4,15 @@ All notable changes to **TS3StreamBridge** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0-alpha.2] — 2026-12-26
+
+### Fixed
+- **Eliminated TeamSpeak 3 voice echo / double audio when watching TS3 ↔ TS3 and TS3 → TS6 streams**:
+  - System Audio loopback capture now uses Windows WASAPI Process Loopback (`PROCESS_LOOPBACK_MODE_EXCLUDE_TARGET_PROCESS_TREE`) targeting TeamSpeak 3's process tree (`TS3SB_PARENT_PID` → `--exclude-pid`), filtering out both `ts3client_win64.exe` voice audio and child `ts3streambridge-viewer.exe` / WebView2 playback while preserving all other desktop/game/browser audio.
+  - Per-application (`app`) audio capture now detects and suppresses audio if the selected window belongs to TeamSpeak 3, TS3StreamBridge's viewer, or an ancestor process of TeamSpeak 3 (such as `explorer.exe`), with process creation-time validation against Windows PID reuse, and no longer falls back to unfiltered system audio on failure.
+  - Added high-resolution waitable timer pacing (`CREATE_WAITABLE_TIMER_HIGH_RESOLUTION`), trailing PCM flush to prevent clicks/pops on silence transitions, MMCSS `"Pro Audio"` thread priority, automatic recovery on audio device changes (`AUDCLNT_E_DEVICE_INVALIDATED`), and stop-aware COM activation.
+  - Prevented external WebSocket payloads from overriding the excluded PID (`ExcludeAudioPID` marked `json:"-"`).
+
 ## [0.2.0-alpha.1] — 2026-12-26
 
 ### Initial Public Pre-Release
